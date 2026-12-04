@@ -34,7 +34,9 @@
       "resources/dofus-companion-sync.exe",
       "resources/dofus-companion-sync.manifest.json"
     ],
-    "icon": []
+    "icon": [
+      "icons/icon.ico"
+    ]
   },
   "plugins": {
     "updater": {
