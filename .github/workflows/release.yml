@@ -92,7 +92,7 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: DofusCompanion ${{ github.ref_name }}
           releaseBody: Windows installer and signed updater manifest for this DofusCompanion release.
-          releaseDraft: true
+          releaseDraft: false
           prerelease: false
           tauriScript: npm run tauri
           includeUpdaterJson: true
