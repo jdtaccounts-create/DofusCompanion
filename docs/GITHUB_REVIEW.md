@@ -2,8 +2,8 @@
 
 Ces changements sont préparés sur des branches des dépôts existants. Les
 branches principales ne sont pas modifiées, aucun dépôt n’est renommé et
-aucune visibilité ou release n’est changée. Il n’y a pas encore de pull request
-ni de merge : les branches sont accessibles directement pour revue.
+aucune visibilité ou release n’est changée. Les pull requests sont ouvertes en
+brouillon pour revue; rien n’est fusionné.
 
 | Projet | Branche de revue | Contenu |
 |---|---|---|

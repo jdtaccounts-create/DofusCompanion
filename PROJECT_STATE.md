@@ -64,12 +64,13 @@ créer de paquet ; celui de BuildPlanner n’exécute pas la suite navigateur.
 Le workflow `.github/workflows/release.yml` construit une release Windows
 signée avec `latest.json` sur tag `v*` et la laisse en brouillon pour revue.
 
-Les branches de revue sont poussées sans pull request, donc les workflows GitHub
-Actions ne se sont pas lancés : le workflow du launcher cible `main` et les
-pull requests vers `main`. Il doit aussi pouvoir lire
-la dépendance Git privée `DofusCompanionUI` tant que ce dépôt n’est pas public.
-La publication du launcher exige également le secret GitHub
-`TAURI_SIGNING_PRIVATE_KEY` ; aucune release n’a été créée ou publiée.
+La pull request brouillon du launcher déclenche maintenant le workflow Windows,
+qui échoue à `npm ci` car le dépôt privé `DofusCompanionUI` ne peut pas être
+lu par un runner sans authentification inter-dépôts. La dépendance utilise
+désormais une URL HTTPS épinglée à la révision stable `91c56a8`; elle sera
+téléchargeable anonymement après la publication publique prévue. La publication
+d’une release signée exige aussi le secret `TAURI_SIGNING_PRIVATE_KEY`; aucune
+release n’a été créée ou publiée.
 Les dépôts applicatifs sont destinés à devenir publics une fois le chantier
 terminé ; aucun changement de visibilité n’est effectué ici. Les endpoints
 GitHub publics du launcher ne demanderont alors pas de jeton.
@@ -123,9 +124,9 @@ Les dépôts audités et leurs commits de référence sont détaillés dans
 
 ## Étapes restant à l’extérieur de cette copie locale
 
-Après revue, ouvrir les pull requests des branches et vérifier les workflows
-Windows sur GitHub Actions, puis résoudre tout échec lié à l’accès à
-`DofusCompanionUI`. Après la bascule publique décidée par l’utilisateur, valider
-la découverte, l’installation et l’ouverture depuis le launcher ; publier
-d’abord une release BuildPlanner compatible. L’import des quêtes demeure en
-attente du registre de sources par quête.
+Les pull requests de revue sont ouvertes en brouillon. Une fois que la
+dépendance `DofusCompanionUI` sera publique ou accessible par un jeton de lecture
+inter-dépôts, relancer et corriger les workflows Windows. Ensuite valider la
+découverte, l’installation et l’ouverture depuis le launcher ; publier d’abord
+une release BuildPlanner compatible. L’import des quêtes demeure en attente du
+registre de sources par quête.
