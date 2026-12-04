@@ -66,9 +66,10 @@ signée avec `latest.json` sur tag `v*` et la laisse en brouillon pour revue.
 
 La pull request brouillon du launcher déclenche maintenant le workflow Windows,
 qui échoue à `npm ci` car le dépôt privé `DofusCompanionUI` ne peut pas être
-lu par un runner sans authentification inter-dépôts. La dépendance utilise
-désormais une URL HTTPS épinglée à la révision stable `91c56a8`; elle sera
-téléchargeable anonymement après la publication publique prévue. La publication
+lu par un runner sans authentification inter-dépôts. Le manifest épingle la dépendance
+à la révision stable `91c56a8`. npm la normalise en SSH;
+les workflows réécrivent cette URL en HTTPS. Le runner ne peut toujours pas
+accéder au dépôt tant qu’il est privé. La publication
 d’une release signée exige aussi le secret `TAURI_SIGNING_PRIVATE_KEY`; aucune
 release n’a été créée ou publiée.
 Les dépôts applicatifs sont destinés à devenir publics une fois le chantier
