@@ -37,7 +37,7 @@ pub(crate) struct ApplicationStatus {
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct ApplicationRunningState {
+pub(crate) struct ApplicationRunningState {
     id: String,
     running: bool,
 }
