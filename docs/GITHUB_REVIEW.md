@@ -1,22 +1,23 @@
-# Branches de revue
+# Branches et PR de revue
 
-Ces changements sont préparés sur des branches des dépôts existants. Les
-branches principales ne sont pas modifiées, aucun dépôt n’est renommé et
-aucune visibilité ou release n’est changée. Les pull requests sont ouvertes en
-brouillon pour revue; rien n’est fusionné.
+Les changements sont poussés dans les dépôts existants et présentés en PR brouillon.
+Aucune PR n’est fusionnée; les branches principales, les noms et la visibilité des
+dépôts restent inchangés.
 
-| Projet | Branche de revue | Contenu |
-|---|---|---|
-| [DofusCompanion](https://github.com/jdtaccounts-create/DofusCompanion/tree/codex/compact-launcher-auto-update) | `codex/compact-launcher-auto-update` | Launcher compact, préférences par app, téléchargement automatique vérifié et installation différée. |
-| [DofusCompanionUI](https://github.com/jdtaccounts-create/DofusCompanionUI/tree/codex/planners-ui-rebuild) | `codex/planners-ui-rebuild` | Plan de composants Planner et deux composants exploratoires en attente de revue de conformité. |
-| [BuildPlanner](https://github.com/jdtaccounts-create/BuildPlanner/tree/codex/dofuscompanion-data-owner) | `codex/dofuscompanion-data-owner` | Migration vers les données possédées par DofusCompanion ; BuildPlanner n’est pas reconstruit de zéro. |
-| [CraftPlanner](https://github.com/jdtaccounts-create/CraftPlanner/tree/codex/dofuscompanion-data-owner) | `codex/dofuscompanion-data-owner` | Refonte locale de l’interface et migration des données. |
-| [Almanax](https://github.com/jdtaccounts-create/Almanax/tree/codex/dofuscompanion-data-owner) | `codex/dofuscompanion-data-owner` | Refonte locale de l’interface et migration des données. |
-| [QuestPlanner](https://github.com/jdtaccounts-create/QuestPlanner/tree/codex/dofuscompanion-data-owner) | `codex/dofuscompanion-data-owner` | Refonte locale de l’interface et migration des données ; import de quêtes toujours suspendu. |
+| Projet | PR brouillon | Branche | Contenu |
+|---|---|---|---|
+| [DofusCompanion](https://github.com/jdtaccounts-create/DofusCompanion/tree/codex/compact-launcher-auto-update) | [#1](https://github.com/jdtaccounts-create/DofusCompanion/pull/1) | `codex/compact-launcher-auto-update` | Launcher compact, préférences par app, téléchargement automatique vérifié et installation différée. |
+| [DofusCompanionUI](https://github.com/jdtaccounts-create/DofusCompanionUI/tree/codex/planners-ui-rebuild) | [#1](https://github.com/jdtaccounts-create/DofusCompanionUI/pull/1) | `codex/planners-ui-rebuild` | Plan de composants Planner et `DcCheckControl` / `DcItemAction`, tous deux expérimentaux en attente de revue. |
+| [BuildPlanner](https://github.com/jdtaccounts-create/BuildPlanner/tree/codex/dofuscompanion-data-owner) | [#1](https://github.com/jdtaccounts-create/BuildPlanner/pull/1) | `codex/dofuscompanion-data-owner` | Migration des données communes; BuildPlanner n’est pas reconstruit de zéro. |
+| [CraftPlanner](https://github.com/jdtaccounts-create/CraftPlanner/tree/codex/dofuscompanion-data-owner) | [#1](https://github.com/jdtaccounts-create/CraftPlanner/pull/1) | `codex/dofuscompanion-data-owner` | Refonte de l’interface et délégation des données et mises à jour à DofusCompanion. |
+| [Almanax](https://github.com/jdtaccounts-create/Almanax/tree/codex/dofuscompanion-data-owner) | [#1](https://github.com/jdtaccounts-create/Almanax/pull/1) | `codex/dofuscompanion-data-owner` | Refonte de l’interface et délégation des données et mises à jour à DofusCompanion. |
+| [QuestPlanner](https://github.com/jdtaccounts-create/QuestPlanner/tree/codex/dofuscompanion-data-owner) | [#1](https://github.com/jdtaccounts-create/QuestPlanner/pull/1) | `codex/dofuscompanion-data-owner` | Refonte de l’interface et délégation des données et mises à jour; import de quêtes toujours suspendu. |
 
-`DofusCompanionUI` reste le dépôt de référence des tokens et primitives. Le
-code du launcher et les chantiers applicatifs sont des propositions séparées
-dans leurs dépôts existants, pas des copies publiées sous de nouveaux noms.
+`DofusCompanionUI` reste le dépôt de référence des tokens et primitives. La PR
+UI propose deux contrôles expérimentaux utilisés par les PR des trois planners;
+ils ne sont pas déclarés conformes. `DofusCompanionSync` reste le moteur canonique
+existant et sa branche distante n’a pas été modifiée. Il n’y a pas de nouveaux
+dépôts à renommer ni de copie à publier sous un autre nom.
 
 Les quatre dépôts d’applications restent privés jusqu’à la fin du chantier,
 conformément à la décision humaine. Leurs URL brutes d’icônes et d’aperçus ne
