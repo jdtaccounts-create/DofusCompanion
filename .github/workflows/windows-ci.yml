@@ -80,3 +80,11 @@ jobs:
 
       - name: Build the Windows installer
         run: npm run tauri -- build --bundles nsis
+
+      - name: Upload Windows test installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: DofusCompanion-Windows-${{ github.sha }}
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 30
