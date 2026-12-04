@@ -19,6 +19,13 @@ ils ne sont pas déclarés conformes. `DofusCompanionSync` reste le moteur canon
 existant et sa branche distante n’a pas été modifiée. Il n’y a pas de nouveaux
 dépôts à renommer ni de copie à publier sous un autre nom.
 
+Pour exécuter les workflows Windows en gardant les dépôts privés, ajoute le
+secret Actions DOFUSCOMPANION_UI_READ_TOKEN dans DofusCompanion, BuildPlanner,
+CraftPlanner, Almanax et QuestPlanner. C’est un fine-grained PAT donnant
+uniquement Contents: Read au dépôt DofusCompanionUI. Les workflows n’utilisent
+le jeton que pour installer le package, puis retirent l’authentification Git
+temporaire.
+
 Les quatre dépôts d’applications restent privés jusqu’à la fin du chantier,
 conformément à la décision humaine. Leurs URL brutes d’icônes et d’aperçus ne
 seront accessibles au launcher des utilisateurs qu’après publication publique.

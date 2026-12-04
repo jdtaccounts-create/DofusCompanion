@@ -64,14 +64,15 @@ créer de paquet ; celui de BuildPlanner n’exécute pas la suite navigateur.
 Le workflow `.github/workflows/release.yml` construit une release Windows
 signée avec `latest.json` sur tag `v*` et la laisse en brouillon pour revue.
 
-La pull request brouillon du launcher déclenche maintenant le workflow Windows,
-qui échoue à `npm ci` car le dépôt privé `DofusCompanionUI` ne peut pas être
-lu par un runner sans authentification inter-dépôts. Le manifest épingle la dépendance
-à la révision stable `91c56a8`. npm la normalise en SSH;
-les workflows réécrivent cette URL en HTTPS. Le runner ne peut toujours pas
-accéder au dépôt tant qu’il est privé. La publication
-d’une release signée exige aussi le secret `TAURI_SIGNING_PRIVATE_KEY`; aucune
-release n’a été créée ou publiée.
+La pull request brouillon du launcher déclenche le workflow Windows. Les
+workflows savent utiliser le secret Actions DOFUSCOMPANION_UI_READ_TOKEN pour
+accéder au dépôt privé via HTTPS, puis retirent la règle d’authentification
+temporaire après npm ci. Sans ce secret, le précontrôle affiche comment le
+configurer. Le jeton doit avoir seulement Contents: Read sur DofusCompanionUI,
+et le même secret doit être ajouté dans DofusCompanion, BuildPlanner,
+CraftPlanner, Almanax et QuestPlanner. Le manifest du launcher reste épinglé à
+l’API UI stable 91c56a8. Une release signée exige aussi
+TAURI_SIGNING_PRIVATE_KEY; aucune release n’a été créée ou publiée.
 Les dépôts applicatifs sont destinés à devenir publics une fois le chantier
 terminé ; aucun changement de visibilité n’est effectué ici. Les endpoints
 GitHub publics du launcher ne demanderont alors pas de jeton.
@@ -125,9 +126,7 @@ Les dépôts audités et leurs commits de référence sont détaillés dans
 
 ## Étapes restant à l’extérieur de cette copie locale
 
-Les pull requests de revue sont ouvertes en brouillon. Une fois que la
-dépendance `DofusCompanionUI` sera publique ou accessible par un jeton de lecture
-inter-dépôts, relancer et corriger les workflows Windows. Ensuite valider la
+Les pull requests de revue sont ouvertes en brouillon. Ajouter le secret DOFUSCOMPANION_UI_READ_TOKEN aux cinq dépôts consommateurs, puis relancer les workflows Windows avant de valider la compilation native. Ensuite valider la
 découverte, l’installation et l’ouverture depuis le launcher ; publier d’abord
 une release BuildPlanner compatible. L’import des quêtes demeure en attente du
 registre de sources par quête.
