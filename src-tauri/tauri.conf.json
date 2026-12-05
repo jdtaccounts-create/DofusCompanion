@@ -1,0 +1,52 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "DofusCompanion",
+  "version": "0.1.0",
+  "identifier": "fr.moufle.dofuscompanion",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://127.0.0.1:5173",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "DofusCompanion",
+        "width": 820,
+        "height": 500,
+        "minWidth": 740,
+        "minHeight": 460,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": false,
+    "targets": "all",
+    "resources": [
+      "resources/dofus-companion-sync.exe",
+      "resources/dofus-companion-sync.manifest.json"
+    ],
+    "icon": [
+      "icons/icon.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEI0RkE1QjhFMTY3RTBDMTQKUldRVURINFdqbHY2dEs4cEVWS1ppaXphdVR3UkdZVXVLZk5rMkluMWZ6VUZpam9ZeGZ6dHdxSkoK",
+      "endpoints": [
+        "https://github.com/jdtaccounts-create/DofusCompanion/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}
