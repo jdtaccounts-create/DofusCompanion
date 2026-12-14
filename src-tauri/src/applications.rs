@@ -27,7 +27,8 @@ pub(crate) const APPLICATIONS: &[ApplicationDefinition] = &[
         description: "Planification de crafts et de ressources.",
         repository: "CraftPlanner",
         endpoint: "https://github.com/jdtaccounts-create/CraftPlanner/releases/latest/download/latest.json",
-        public_key: "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDUzMzQyNDU0RTZFMUNENkIKUldScnplSG1WQ1EwVXpmSElFQ3k1QmJsUkhmOTJCZzlYVlhubW0yUmttU1o4MEZhemdMaHdUUFQK",
+        // Keep this key in sync with the current release signer in CraftPlanner.
+        public_key: "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgzODE1NTc0NzlBQURCMjUKUldRbDI2cDVkRldCZzIxQitsQlpqcTVtbVBrS2lTTjNNV2ZML2F5b0QyUCtvYkludzVhdVhIVDMK",
         icon_url: "https://raw.githubusercontent.com/jdtaccounts-create/CraftPlanner/main/src-tauri/icons/icon.png",
         preview_url: "https://raw.githubusercontent.com/jdtaccounts-create/CraftPlanner/main/public/launcher-preview.webp",
     },
@@ -37,7 +38,8 @@ pub(crate) const APPLICATIONS: &[ApplicationDefinition] = &[
         description: "Préparation des offrandes sur une période.",
         repository: "Almanax",
         endpoint: "https://github.com/jdtaccounts-create/Almanax/releases/latest/download/latest.json",
-        public_key: "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDRGN0RGMjJBMkI0QUNCNzQKUldSMHkwb3JLdko5VDRZY1FhTGN2bUYxSHJUWllYMU8yQUR3bHZ0cWJWRGxiWXN4OW55dTNjRlkK",
+        // Keep this key in sync with the current release signer in Almanax.
+        public_key: "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQyMDJCRDI1RDk0OTIwMTIKUldRU0lFblpKYjBDUWw4clZCYmNsTzNCMVNZWFFmMzE2QXJKMXZtYjBnNFE0Zm5vNnlFUUhpTWkK",
         icon_url: "https://raw.githubusercontent.com/jdtaccounts-create/Almanax/main/src-tauri/icons/icon.png",
         preview_url: "https://raw.githubusercontent.com/jdtaccounts-create/Almanax/main/public/launcher-preview.webp",
     },
@@ -47,7 +49,8 @@ pub(crate) const APPLICATIONS: &[ApplicationDefinition] = &[
         description: "Suivi des quêtes et de leurs objectifs.",
         repository: "QuestPlanner",
         endpoint: "https://github.com/jdtaccounts-create/QuestPlanner/releases/latest/download/latest.json",
-        public_key: "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFDRDQwRTRDMURENTM4QTcKUldTbk9OVWRUQTdVSEh3cXNpRlBWMmk3OVRDZG5XZjFkd0tqSjJYWTBVbmJhWUQ0VUlpaFhiUm4K",
+        // Keep this key in sync with the current release signer in QuestPlanner.
+        public_key: "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDYwNEY1NzEzRkJFODhGNDgKUldSSWorajdFMWRQWUVxUUNVS3FlUnlBeEZid1FEQ08xOStKV05HUnFzM29EZ3dpLzNpSm5JM3gK",
         icon_url: "https://raw.githubusercontent.com/jdtaccounts-create/QuestPlanner/main/src-tauri/icons/icon.png",
         preview_url: "https://raw.githubusercontent.com/jdtaccounts-create/QuestPlanner/main/public/launcher-preview.webp",
     },
