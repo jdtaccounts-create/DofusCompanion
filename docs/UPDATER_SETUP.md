@@ -19,9 +19,21 @@ Les options sont conservées dans les préférences locales du launcher.
 2. S’assurer que GitHub Actions peut installer la dépendance Git
    `DofusCompanionUI`.
 3. Créer un tag `vX.Y.Z` égal à la version de `src-tauri/tauri.conf.json`.
-4. Le workflow `Windows release` construit NSIS et crée une release brouillon
-   contenant `latest.json`. Relire puis publier cette release pour rendre le
-   canal de mise à jour accessible.
+4. Le workflow `Windows release` construit NSIS et publie la release signée
+   avec `latest.json` sur GitHub.
+
+## Clés de signature des applications
+
+Le catalogue du launcher dans `src-tauri/src/applications.rs` doit utiliser la
+même clé publique que le champ `plugins.updater.pubkey` du dépôt correspondant.
+Après une rotation de clé, le manifeste publié est signé par la nouvelle clé :
+il faut alors mettre à jour le catalogue et publier une nouvelle version du
+launcher. Une clé différente provoque l’erreur « The signature was created
+with a different key than the one provided » et empêche le téléchargement.
+
+Le correctif DofusCompanion `0.1.1` synchronise les clés de CraftPlanner,
+Almanax et QuestPlanner avec leurs releases signées actuelles. La clé de
+BuildPlanner reste inchangée.
 
 Le workflow de validation Windows ne signe pas les binaires. Il ne reçoit donc
 pas la clé privée. La self-update ne peut être vérifiée qu’après la publication
