@@ -47,8 +47,8 @@ type ApplicationInstallEvent = {
   done?: number | null
   total?: number | null
 }
-type UpdatePreferences = { autoDownload: boolean; autoInstall: boolean }
-type UpdatePreferenceKey = 'autoDownload' | 'autoInstall'
+type UpdatePreferences = { autoDownload: boolean; autoInstall: boolean; forceCloseBeforeInstall: boolean }
+type UpdatePreferenceKey = 'autoDownload' | 'autoInstall' | 'forceCloseBeforeInstall'
 
 const UPDATE_PREFERENCES_KEY = 'dofuscompanion-update-preferences'
 const THEME_KEY = 'dofuscompanion-theme'
@@ -60,7 +60,11 @@ const preferenceRows = [
   { id: 'QuestPlanner', name: 'QuestPlanner', description: 'Suivi des quêtes et de leurs objectifs.' },
 ]
 const makeDefaultPreferences = (): Record<string, UpdatePreferences> =>
-  Object.fromEntries(preferenceRows.map(({ id }) => [id, { autoDownload: false, autoInstall: false }]))
+  Object.fromEntries(preferenceRows.map(({ id }) => [id, {
+    autoDownload: false,
+    autoInstall: false,
+    forceCloseBeforeInstall: false,
+  }]))
 const browserPreviewApplications: ApplicationStatus[] = preferenceRows
   .filter(({ id }) => id !== 'DofusCompanion')
   .map(({ id, name, description }) => ({
@@ -157,6 +161,7 @@ function readPreferences() {
       defaults[id] = {
         autoDownload: Boolean(value.autoDownload || value.autoInstall),
         autoInstall: Boolean(value.autoInstall),
+        forceCloseBeforeInstall: Boolean(value.forceCloseBeforeInstall),
       }
     }
   } catch {
@@ -166,12 +171,17 @@ function readPreferences() {
 }
 
 function savePreference(id: string, key: UpdatePreferenceKey, enabled: boolean) {
-  const current = updatePreferences.value[id] || { autoDownload: false, autoInstall: false }
+  const current = updatePreferences.value[id] || {
+    autoDownload: false,
+    autoInstall: false,
+    forceCloseBeforeInstall: false,
+  }
   updatePreferences.value = {
     ...updatePreferences.value,
     [id]: {
       autoDownload: key === 'autoDownload' ? enabled : current.autoDownload || enabled,
       autoInstall: key === 'autoInstall' ? enabled : current.autoInstall && enabled,
+      forceCloseBeforeInstall: key === 'forceCloseBeforeInstall' ? enabled : current.forceCloseBeforeInstall,
     },
   }
   localStorage.setItem(UPDATE_PREFERENCES_KEY, JSON.stringify(updatePreferences.value))
@@ -185,7 +195,11 @@ function savePreference(id: string, key: UpdatePreferenceKey, enabled: boolean) 
 }
 
 function preference(id: string) {
-  return updatePreferences.value[id] || { autoDownload: false, autoInstall: false }
+  return updatePreferences.value[id] || {
+    autoDownload: false,
+    autoInstall: false,
+    forceCloseBeforeInstall: false,
+  }
 }
 
 function applyTheme(theme: 'light' | 'dark') {
@@ -331,7 +345,10 @@ async function installApplication(application: ApplicationStatus) {
   applicationProgressRatio.value = null
   applicationError.value = ''
   try {
-    await invoke('install_application', { applicationId: application.id })
+    await invoke('install_application', {
+      applicationId: application.id,
+      forceCloseIfRunning: preference(application.id).forceCloseBeforeInstall,
+    })
     applicationProgress.value = `${application.name} est installée.`
     await refreshApplications()
   } catch (error) {
@@ -353,6 +370,7 @@ async function installDownloadedApplication(application: ApplicationStatus, rest
     await invoke('install_downloaded_application', {
       applicationId: application.id,
       restartApplication,
+      forceCloseIfRunning: preference(application.id).forceCloseBeforeInstall,
     })
     queuedAutomaticInstalls.delete(application.id)
     restartAfterAutomaticInstall.delete(application.id)
@@ -419,7 +437,7 @@ async function processAutomaticPolicies() {
 
       const states = await invoke<ApplicationRunningState[]>('get_application_running_states')
       const running = states.find((state) => state.id === application.id)?.running ?? true
-      if (running) {
+      if (running && !settings.forceCloseBeforeInstall) {
         queuedAutomaticInstalls.add(application.id)
         restartAfterAutomaticInstall.add(application.id)
         applicationProgress.value = `${application.name} sera mise à jour à sa fermeture.`
@@ -427,7 +445,7 @@ async function processAutomaticPolicies() {
           automaticPolicyTimer = window.setInterval(() => void processAutomaticPolicies(), 5000)
         }
       } else {
-        await installDownloadedApplication(application, false)
+        await installDownloadedApplication(application, running)
       }
     }
 
@@ -728,7 +746,7 @@ onBeforeUnmount(() => {
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
             </DcAction>
           </header>
-          <p class="settings-intro">Choisis le comportement de chaque application. L’installation automatique attend la fermeture d’une application ouverte; le launcher redémarre après sa propre mise à jour.</p>
+          <p class="settings-intro">Choisis le comportement de chaque application. Tu peux autoriser la fermeture forcée avant une mise à jour pour les applications gérées; le launcher redémarre automatiquement après sa propre mise à jour.</p>
           <div class="settings-list">
             <div v-for="row in preferenceRows" :key="row.id" class="settings-row">
               <div class="settings-app-copy">
@@ -743,9 +761,13 @@ onBeforeUnmount(() => {
                 <input type="checkbox" :checked="preference(row.id).autoInstall" @change="savePreference(row.id, 'autoInstall', ($event.target as HTMLInputElement).checked)">
                 <span>Installer automatiquement</span>
               </label>
+              <label v-if="row.id !== 'DofusCompanion'" class="preference-check" :title="'Tente d’abord une fermeture normale, puis force l’arrêt si nécessaire.'">
+                <input type="checkbox" :checked="preference(row.id).forceCloseBeforeInstall" @change="savePreference(row.id, 'forceCloseBeforeInstall', ($event.target as HTMLInputElement).checked)">
+                <span>Forcer la fermeture</span>
+              </label>
             </div>
           </div>
-          <p class="settings-footnote">La première installation d’une application reste manuelle. Les mises à jour restent vérifiées par signature.</p>
+          <p class="settings-footnote">Si cette option est cochée, le launcher tente une fermeture normale, attend 5 secondes puis force l’arrêt de l’application et de ses sous-processus; si elle était ouverte, il la relance après la mise à jour. Tout travail non enregistré peut être perdu. La première installation reste manuelle et les mises à jour sont vérifiées par signature.</p>
         </DcFrostPanel>
       </div>
     </Transition>

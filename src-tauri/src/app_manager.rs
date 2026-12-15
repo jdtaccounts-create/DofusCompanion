@@ -299,18 +299,25 @@ pub(crate) async fn install_downloaded_application(
     app: tauri::AppHandle,
     application_id: String,
     restart_application: bool,
+    force_close_if_running: bool,
 ) -> Result<(), String> {
     let definition =
         find_application(&application_id).ok_or_else(|| "Application inconnue.".to_string())?;
 
     #[cfg(windows)]
     {
-        install_downloaded_application_windows(&app, definition, restart_application).await
+        install_downloaded_application_windows(
+            &app,
+            definition,
+            restart_application,
+            force_close_if_running,
+        )
+        .await
     }
 
     #[cfg(not(windows))]
     {
-        let _ = (app, definition, restart_application);
+        let _ = (app, definition, restart_application, force_close_if_running);
         Err("L’installation des applications est disponible uniquement sous Windows.".into())
     }
 }
@@ -373,6 +380,7 @@ async fn install_downloaded_application_windows(
     app: &tauri::AppHandle,
     definition: &'static ApplicationDefinition,
     restart_application: bool,
+    force_close_if_running: bool,
 ) -> Result<(), String> {
     let release = latest_release(app, definition).await?.ok_or_else(|| {
         "Aucune release compatible n’est publiée pour cette application.".to_string()
@@ -393,7 +401,7 @@ async fn install_downloaded_application_windows(
             "L’application est déjà à jour ; aucune rétrogradation ne sera installée.".into(),
         );
     }
-    if application_is_running(definition)? {
+    if application_is_running(definition)? && !force_close_if_running {
         return Err(
             "L’application est encore ouverte ; l’installation attend sa fermeture.".into(),
         );
@@ -417,6 +425,7 @@ async fn install_downloaded_application_windows(
         None,
     );
     let lock = acquire_shared_update_lock(app, &id)?;
+    let was_running = prepare_application_for_update(app, definition, force_close_if_running)?;
     emit_install_event(app, &id, "Installation de la mise à jour…", None, None);
 
     use std::os::windows::process::CommandExt;
@@ -446,7 +455,7 @@ async fn install_downloaded_application_windows(
         );
     }
     let _ = std::fs::remove_file(&installer_path);
-    if restart_application {
+    if restart_application || was_running {
         launch_application(definition.id.to_string())?;
     }
     emit_install_event(app, &id, "Mise à jour installée.", None, None);
@@ -587,22 +596,111 @@ fn application_is_running(_definition: &ApplicationDefinition) -> Result<bool, S
     Ok(false)
 }
 
+#[cfg(windows)]
+fn prepare_application_for_update(
+    app: &tauri::AppHandle,
+    definition: &ApplicationDefinition,
+    force_close_if_running: bool,
+) -> Result<bool, String> {
+    if !application_is_running(definition)? {
+        return Ok(false);
+    }
+    if !force_close_if_running {
+        return Err(format!(
+            "{} est encore ouverte ; l’installation attend sa fermeture.",
+            definition.name
+        ));
+    }
+
+    emit_install_event(
+        app,
+        definition.id,
+        format!(
+            "Fermeture de {} ; arrêt forcé après 5 secondes si nécessaire…",
+            definition.name
+        ),
+        None,
+        None,
+    );
+    force_close_application(definition)?;
+    Ok(true)
+}
+
+#[cfg(windows)]
+fn force_close_application(definition: &ApplicationDefinition) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+
+    let installed = find_installed_application(definition)?
+        .ok_or_else(|| format!("{} n’est plus installée.", definition.name))?;
+    let script = r#"
+$ErrorActionPreference = 'Stop'
+$targetPath = $env:DOFUSCOMPANION_UPDATE_TARGET_EXE
+function Get-TargetProcesses {
+    @(Get-CimInstance -ClassName Win32_Process | Where-Object {
+        $_.ExecutablePath -and [string]::Equals(
+            $_.ExecutablePath,
+            $targetPath,
+            [System.StringComparison]::OrdinalIgnoreCase
+        )
+    })
+}
+$targets = @(Get-TargetProcesses)
+foreach ($target in $targets) {
+    try {
+        $process = Get-Process -Id $target.ProcessId -ErrorAction Stop
+        if ($process.MainWindowHandle -ne 0) { [void]$process.CloseMainWindow() }
+    } catch { }
+}
+$deadline = [DateTime]::UtcNow.AddSeconds(5)
+do {
+    Start-Sleep -Milliseconds 250
+    $targets = @(Get-TargetProcesses)
+} while ($targets.Count -gt 0 -and [DateTime]::UtcNow -lt $deadline)
+foreach ($target in $targets) {
+    & taskkill.exe /PID $target.ProcessId /T /F | Out-Null
+}
+Start-Sleep -Milliseconds 500
+if (@(Get-TargetProcesses).Count -gt 0) { exit 1 }
+exit 0
+"#;
+    let output = std::process::Command::new("powershell.exe")
+        .args([
+            "-NoLogo",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            script,
+        ])
+        .env("DOFUSCOMPANION_UPDATE_TARGET_EXE", &installed.executable)
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .map_err(|error| format!("La fermeture de {} a échoué : {error}", definition.name))?;
+    if !output.status.success() || application_is_running(definition)? {
+        return Err(format!(
+            "{} est encore ouverte après la fermeture forcée. Ferme-la manuellement puis réessaie.",
+            definition.name
+        ));
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub(crate) async fn install_application(
     app: tauri::AppHandle,
     application_id: String,
+    force_close_if_running: bool,
 ) -> Result<(), String> {
     let definition =
         find_application(&application_id).ok_or_else(|| "Application inconnue.".to_string())?;
 
     #[cfg(windows)]
     {
-        install_application_windows(&app, definition).await
+        install_application_windows(&app, definition, force_close_if_running).await
     }
 
     #[cfg(not(windows))]
     {
-        let _ = (app, definition);
+        let _ = (app, definition, force_close_if_running);
         Err("L’installation des applications est disponible uniquement sous Windows.".into())
     }
 }
@@ -611,6 +709,7 @@ pub(crate) async fn install_application(
 async fn install_application_windows(
     app: &tauri::AppHandle,
     definition: &'static ApplicationDefinition,
+    force_close_if_running: bool,
 ) -> Result<(), String> {
     let release = latest_release(app, definition).await?.ok_or_else(|| {
         "Aucune release compatible n’est publiée pour cette application.".to_string()
@@ -634,7 +733,7 @@ async fn install_application_windows(
     } else {
         false
     };
-    if updating && application_is_running(definition)? {
+    if updating && application_is_running(definition)? && !force_close_if_running {
         return Err("Ferme l’application avant de lancer sa mise à jour.".into());
     }
 
@@ -676,6 +775,11 @@ async fn install_application_windows(
         None,
     );
     let lock = acquire_shared_update_lock(app, &id)?;
+    let was_running = if updating {
+        prepare_application_for_update(app, definition, force_close_if_running)?
+    } else {
+        false
+    };
     emit_install_event(app, &id, "Installation de l’application…", None, None);
 
     use std::os::windows::process::CommandExt;
@@ -705,6 +809,10 @@ async fn install_application_windows(
         return Err(
             "L’installateur a terminé, mais l’application n’apparaît pas dans Windows.".into(),
         );
+    }
+
+    if was_running {
+        launch_application(definition.id.to_string())?;
     }
 
     emit_install_event(app, &id, "Installation terminée.", None, None);

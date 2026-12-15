@@ -34,8 +34,12 @@
   Seuls `DcFrostPanel` et `DcAction` stables sont employés pour les matériaux
   et les actions ; les cases à cocher sont des contrôles HTML natifs.
 - Pour les apps déjà installées, le launcher peut télécharger une mise à jour
-  signée dans son cache. L’installation automatique attend que l’app soit
-  fermée ; si elle était ouverte, elle est relancée après installation. Les
+  signée dans son cache. Par défaut, l’installation automatique attend que
+  l’app soit fermée ; si elle était ouverte, elle est relancée après
+  installation. Une préférence facultative peut tenter une fermeture normale,
+  puis forcer l’arrêt de l’application et de son arbre de processus après
+  5 secondes; si l’app était ouverte, elle est relancée après la mise à jour.
+  Cette option peut faire perdre des données non enregistrées et est désactivée par défaut. Les
   premières installations restent manuelles. Les signatures sont vérifiées
   avant la mise en cache puis de nouveau avant installation.
 - Commande read-only `get_shared_data_status`, qui lit le dossier et le
@@ -64,12 +68,12 @@ les intégrations des applications migrées seront retirées après validation.
 - La bascule de visibilité GitHub : les dépôts applicatifs restent privés
   pendant le chantier, selon la décision humaine. Le launcher n’embarque pas de
   jeton ; ses endpoints seront accessibles anonymement après publication.
-- BuildPlanner n’a pas encore de release publiée ; l’installation de cette app
-  restera impossible tant qu’un `latest.json`/setup compatible n’existe pas.
-- Les préférences et la logique de self-update ne pourront être exercées
-  qu’après ajout du secret de signature,
-  accès de GitHub Actions à `DofusCompanionUI`, premier tag de release puis
-  publication de la release brouillon. Aucune release n’a été créée.
+- BuildPlanner publie maintenant sa release stable `v0.1.4`; le dernier test
+  Windows de l’utilisateur a révélé une erreur d’extraction UnityPy, corrigée
+  localement pour la candidate `v0.1.5`.
+- La release DofusCompanion `v0.1.1` avec son installateur signé et son
+  manifeste `latest.json` a été publiée. La candidate `v0.1.2` ajoute le
+  réglage facultatif de fermeture forcée et doit encore passer la CI Windows.
 - La découverte et l’installation réelles des releases n’ont pas pu être
   exercées depuis Codex Cloud tant que les dépôts sont privés.
 - Migration de l’engine dans un service DofusCompanion. Le binaire séparé Sync
@@ -96,12 +100,11 @@ les intégrations des applications migrées seront retirées après validation.
   native `ring`, faute de `lib.exe` (outils Visual C++ absents).
 - `cargo check --target x86_64-unknown-linux-gnu` : bloqué avant le code du
   projet, car `glib-2.0` de développement n’est pas installé.
-- La CI Windows n’a pas encore tourné : le workflow est local à ce checkout et
-  aucun changement n’a été poussé. Son exécution exige aussi l’accès du runner
-  à la dépendance privée `DofusCompanionUI`.
-- La self-update frontend compile avec `npm run build`, mais l’installation
-  signée, le redémarrage Windows et le flux `latest.json` restent à valider sur
-  une release Windows publiée.
+- La CI Windows de la candidate `v0.1.2` reste à exécuter. Son exécution exige
+  l’accès du runner à la dépendance privée `DofusCompanionUI`.
+- La self-update signée et la publication de `v0.1.1` sont en place. Le
+  redémarrage Windows et la nouvelle préférence de fermeture forcée restent à
+  essayer sur un poste Windows.
 - Vérification scriptée du manifeste Sync : taille, SHA-256, versions de
   protocole/catalogue et commit concordent avec la ressource embarquée.
 - JSON de `package.json`, de la configuration Tauri et de la capability :

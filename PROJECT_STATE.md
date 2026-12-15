@@ -1,9 +1,10 @@
 # État du projet
 
-Mis à jour le 4 décembre 2026 dans Codex Cloud. Les changements sont déposés
-sur la branche de revue `codex/compact-launcher-auto-update` du dépôt existant
-`DofusCompanion`. Les branches principales, la visibilité des dépôts et les
-releases restent inchangées. Les autres branches de revue sont listées dans
+Mis à jour le 15 décembre 2026 dans Codex Cloud. La dernière release stable
+publiée est `v0.1.1`; les changements locaux en cours préparent `v0.1.2` sur la
+branche `codex/fix-launcher-signature-keys` du dépôt `DofusCompanion`. Les
+branches principales et la visibilité des dépôts ne sont pas modifiées. Les
+autres branches de revue sont listées dans
 [`docs/GITHUB_REVIEW.md`](docs/GITHUB_REVIEW.md).
 
 ## Résultat de la migration locale
@@ -42,16 +43,22 @@ La fenêtre est maintenant compacte et horizontale : raccourcis d’applications
 progression. Les icônes et les captures futures pointent vers les dépôts des
 apps au lieu d’être copiées dans le launcher. Les préférences règlent le
 téléchargement et l’installation automatiques, indépendamment pour les quatre
-apps et pour DofusCompanion lui-même. Une app ouverte n’est pas forcée à
-quitter : le launcher attend sa fermeture et la relance après installation si
-elle était en cours. Les premières installations restent manuelles.
+apps et pour DofusCompanion lui-même. Par défaut, une app ouverte n’est pas
+forcée à quitter : le launcher attend sa fermeture et la relance si elle était
+en cours. La nouvelle préférence « Forcer la fermeture » tente d’abord une
+fermeture normale, puis force l’arrêt de l’application et de ses
+sous-processus après 5 secondes; elle avertit que les données non enregistrées
+peuvent être perdues. Si l’application était ouverte, elle est relancée après la mise à jour. Le
+launcher redémarre automatiquement après sa propre mise à jour. Les premières
+installations restent manuelles.
 
 Le launcher vérifie l’URL GitHub attendue et la signature Tauri avant de lancer
 un installateur. Les changements d’application sont coordonnés par le verrou
 commun. DofusCompanion peut aussi télécharger et installer sa propre mise à
-jour signée, puis redémarrer selon les préférences. La self-update réelle
-attend encore un build signé, le secret GitHub Actions et une release publiée ;
-aucune release n’a été créée. La clé privée reste hors du dépôt.
+jour signée, puis redémarrer selon les préférences. L’installateur signé et le
+manifeste updater `v0.1.1` sont publiés. Le parcours de self-update reste à
+vérifier sur Windows; la candidate `v0.1.2` ajoute le réglage de fermeture
+forcée et attend sa CI Windows. La clé privée reste hors du dépôt.
 
 ## Workflows Windows
 
@@ -61,8 +68,10 @@ formate et teste le code Rust, puis construit un installateur NSIS local sans
 étape d’upload ou de publication. Les workflows des consommateurs construisent
 le frontend, vérifient le format Rust et compilent le binaire Windows sans
 créer de paquet ; celui de BuildPlanner n’exécute pas la suite navigateur.
-Le workflow `.github/workflows/release.yml` construit une release Windows
-signée avec `latest.json` sur tag `v*` et la laisse en brouillon pour revue.
+Le workflow `.github/workflows/release.yml` publie sur tag `v*` une release
+Windows signée avec `latest.json`. La release `v0.1.1` a été publiée le 14
+décembre 2026 avec son installateur et son manifeste signé. La version candidate
+`v0.1.2` doit encore passer le workflow Windows avant sa publication.
 
 La pull request brouillon du launcher déclenche le workflow Windows. Les
 workflows savent utiliser le secret Actions DOFUSCOMPANION_UI_READ_TOKEN pour
@@ -72,14 +81,15 @@ configurer. Le jeton doit avoir seulement Contents: Read sur DofusCompanionUI,
 et le même secret doit être ajouté dans DofusCompanion, BuildPlanner,
 CraftPlanner, Almanax et QuestPlanner. Le manifest du launcher reste épinglé à
 l’API UI stable 91c56a8. Une release signée exige aussi
-TAURI_SIGNING_PRIVATE_KEY; aucune release n’a été créée ou publiée.
+TAURI_SIGNING_PRIVATE_KEY; le secret a permis la publication de `v0.1.1`.
 Les dépôts applicatifs sont destinés à devenir publics une fois le chantier
 terminé ; aucun changement de visibilité n’est effectué ici. Les endpoints
 GitHub publics du launcher ne demanderont alors pas de jeton.
 
 ## Vérifications et limites
 
-- **DofusCompanion :** le build frontend, `cargo fmt --check`, Cargo metadata,
+- **DofusCompanion :** pour `v0.1.1`, le build frontend, `cargo fmt --check`,
+  Cargo metadata,
   la configuration Tauri et `git diff --check` passent. Le check Linux s’arrête
   sur la bibliothèque système `glib-2.0`, absente de l’image Cloud ; le code
   Windows n’a pas été compilé ici. Les commandes Tauri, le setup et les
@@ -121,12 +131,14 @@ Les dépôts audités et leurs commits de référence sont détaillés dans
 - Les dépôts restent privés pendant le chantier et seront rendus publics à sa
   fin selon la décision de l’utilisateur. Le launcher n’a pas besoin de jeton
   GitHub une fois les endpoints accessibles publiquement.
-- Aucun merge, changement de visibilité, paquet publié ou release n’est inclus
-  dans ce travail.
+- Aucun merge ni changement de visibilité n’est inclus dans ce travail.
+  `v0.1.1` est déjà publiée; les changements préparant `v0.1.2` restent à
+  compiler sur Windows et à publier.
 
 ## Étapes restant à l’extérieur de cette copie locale
 
-Les pull requests de revue sont ouvertes en brouillon. Ajouter le secret DOFUSCOMPANION_UI_READ_TOKEN aux cinq dépôts consommateurs, puis relancer les workflows Windows avant de valider la compilation native. Ensuite valider la
-découverte, l’installation et l’ouverture depuis le launcher ; publier d’abord
-une release BuildPlanner compatible. L’import des quêtes demeure en attente du
-registre de sources par quête.
+Le prochain jalon est la compilation Windows et la publication de la candidate
+`v0.1.2`, puis la vérification sur le PC de l’utilisateur du réglage de
+fermeture forcée, de l’installation et du redémarrage après mise à jour. Le
+renderer BuildPlanner reste à valider avec un client Dofus réel. L’import des
+quêtes demeure en attente du registre de sources par quête.

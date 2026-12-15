@@ -5,12 +5,18 @@ Le launcher vérifie le canal de mise à jour au démarrage et depuis le bouton
 BuildPlanner, CraftPlanner, Almanax et QuestPlanner. Elles distinguent le
 téléchargement automatique de l’installation automatique.
 
-Par défaut, les deux options sont désactivées. Activer « Installer
-automatiquement » active aussi le téléchargement automatique. Pour le
-launcher, l’installation déclenche le redémarrage nécessaire. Pour une app
-ouverte, le launcher attend qu’elle se ferme et la relance après la mise à jour
-si elle était ouverte. La première installation de chaque app reste manuelle.
-Les options sont conservées dans les préférences locales du launcher.
+Le téléchargement automatique, l’installation automatique et la fermeture
+forcée sont désactivés par défaut. Activer « Installer automatiquement » active
+aussi le téléchargement automatique. Pour le
+launcher, l’installation déclenche son redémarrage. Pour une app ouverte, le
+launcher attend sa fermeture et la relance après la mise à jour si elle était
+ouverte. L’option facultative « Forcer la fermeture » tente d’abord une
+fermeture normale, attend 5 secondes, puis force l’arrêt de l’application et de
+ses sous-processus si besoin. Elle peut faire perdre des données non
+enregistrées; si l’application était ouverte, elle est relancée après la mise à jour.
+Elle ne s’applique pas au launcher lui-même, dont le redémarrage est géré par
+son updater. La première installation de chaque app reste manuelle. Les
+préférences sont conservées localement.
 
 ## Préparer une release
 
@@ -31,12 +37,15 @@ il faut alors mettre à jour le catalogue et publier une nouvelle version du
 launcher. Une clé différente provoque l’erreur « The signature was created
 with a different key than the one provided » et empêche le téléchargement.
 
-Le correctif DofusCompanion `0.1.1` synchronise les clés de CraftPlanner,
-Almanax et QuestPlanner avec leurs releases signées actuelles. La clé de
+La release DofusCompanion `0.1.1`, avec son installateur signé et son manifeste
+`latest.json`, a été publiée. La candidate `0.1.2` ajoute le réglage de
+fermeture forcée décrit ci-dessus. Le correctif `0.1.1` synchronise les clés
+de CraftPlanner, Almanax et QuestPlanner avec leurs releases signées actuelles. La clé de
 BuildPlanner reste inchangée.
 
 Le workflow de validation Windows ne signe pas les binaires. Il ne reçoit donc
-pas la clé privée. La self-update ne peut être vérifiée qu’après la publication
-d’une release accessible anonymement. Tant que les dépôts applicatifs sont
-privés, le téléchargement anonyme des updates des apps reste indisponible ;
-le launcher ne contient pas de jeton GitHub.
+pas la clé privée. L’installateur signé `v0.1.1` et le manifeste updater sont
+publiés; le flux de self-update et le redémarrage doivent encore être vérifiés
+sur Windows. Tant que les dépôts applicatifs restent privés, le téléchargement
+anonyme de leurs mises à jour est indisponible; le launcher ne contient pas de
+jeton GitHub.
