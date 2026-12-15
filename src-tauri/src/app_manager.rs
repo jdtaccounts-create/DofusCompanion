@@ -57,7 +57,9 @@ struct ApplicationInstallEvent {
 struct SharedSyncLock {
     app: String,
     pid: u32,
+    #[serde(default, alias = "started_at")]
     started_at: u64,
+    #[serde(alias = "heartbeat_at")]
     heartbeat_at: u64,
     phase: String,
 }

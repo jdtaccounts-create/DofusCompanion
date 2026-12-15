@@ -1,7 +1,7 @@
 # État du projet
 
 Mis à jour le 15 décembre 2026 dans Codex Cloud. La dernière release stable
-publiée est `v0.1.1`; les changements locaux en cours préparent `v0.1.2` sur la
+publiée est `v0.1.2`; les changements locaux en cours préparent `v0.1.3` sur la
 branche `codex/fix-launcher-signature-keys` du dépôt `DofusCompanion`. Les
 branches principales et la visibilité des dépôts ne sont pas modifiées. Les
 autres branches de revue sont listées dans
@@ -56,9 +56,11 @@ Le launcher vérifie l’URL GitHub attendue et la signature Tauri avant de lanc
 un installateur. Les changements d’application sont coordonnés par le verrou
 commun. DofusCompanion peut aussi télécharger et installer sa propre mise à
 jour signée, puis redémarrer selon les préférences. L’installateur signé et le
-manifeste updater `v0.1.1` sont publiés. Le parcours de self-update reste à
-vérifier sur Windows; la candidate `v0.1.2` ajoute le réglage de fermeture
-forcée et attend sa CI Windows. La clé privée reste hors du dépôt.
+manifeste updater `v0.1.2` sont publiés. Le parcours de self-update reste à
+vérifier sur Windows. La reprise `v0.1.3` rend la lecture du verrou tolérante
+aux anciens noms de champs `snake_case` et au champ `startedAt` absent; la
+version BuildPlanner `v0.1.10` écrira désormais les noms canoniques
+`camelCase`. La clé privée reste hors du dépôt.
 
 ## Workflows Windows
 
@@ -69,9 +71,9 @@ formate et teste le code Rust, puis construit un installateur NSIS local sans
 le frontend, vérifient le format Rust et compilent le binaire Windows sans
 créer de paquet ; celui de BuildPlanner n’exécute pas la suite navigateur.
 Le workflow `.github/workflows/release.yml` publie sur tag `v*` une release
-Windows signée avec `latest.json`. La release `v0.1.1` a été publiée le 14
-décembre 2026 avec son installateur et son manifeste signé. La version candidate
-`v0.1.2` doit encore passer le workflow Windows avant sa publication.
+Windows signée avec `latest.json`. La release `v0.1.2` a été publiée le 15
+décembre 2026 avec son installateur et son manifeste signé. La candidate
+`v0.1.3` doit passer le workflow Windows avant sa publication.
 
 La pull request brouillon du launcher déclenche le workflow Windows. Les
 workflows savent utiliser le secret Actions DOFUSCOMPANION_UI_READ_TOKEN pour
@@ -88,7 +90,7 @@ GitHub publics du launcher ne demanderont alors pas de jeton.
 
 ## Vérifications et limites
 
-- **DofusCompanion :** pour `v0.1.1`, le build frontend, `cargo fmt --check`,
+- **DofusCompanion :** pour `v0.1.2`, le build frontend, `cargo fmt --check`,
   Cargo metadata,
   la configuration Tauri et `git diff --check` passent. Le check Linux s’arrête
   sur la bibliothèque système `glib-2.0`, absente de l’image Cloud ; le code
@@ -132,13 +134,14 @@ Les dépôts audités et leurs commits de référence sont détaillés dans
   fin selon la décision de l’utilisateur. Le launcher n’a pas besoin de jeton
   GitHub une fois les endpoints accessibles publiquement.
 - Aucun merge ni changement de visibilité n’est inclus dans ce travail.
-  `v0.1.1` est déjà publiée; les changements préparant `v0.1.2` restent à
+  `v0.1.2` est déjà publiée; les changements préparant `v0.1.3` restent à
   compiler sur Windows et à publier.
 
 ## Étapes restant à l’extérieur de cette copie locale
 
 Le prochain jalon est la compilation Windows et la publication de la candidate
-`v0.1.2`, puis la vérification sur le PC de l’utilisateur du réglage de
-fermeture forcée, de l’installation et du redémarrage après mise à jour. Le
-renderer BuildPlanner reste à valider avec un client Dofus réel. L’import des
-quêtes demeure en attente du registre de sources par quête.
+`v0.1.3`, puis la vérification sur le PC de l’utilisateur du réglage de
+fermeture forcée, de l’installation et du redémarrage après mise à jour, ainsi
+que de la lecture du verrou pendant les mises à jour d’applications. Le renderer
+BuildPlanner reste à valider avec un client Dofus réel. L’import des quêtes
+demeure en attente du registre de sources par quête.
